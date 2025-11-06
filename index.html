@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gottman Questions for Couples</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ffd1dc, #c9e9ff);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 70, 0.15);
+            width: 100%;
+            max-width: 600px;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(90deg, #ff6b9d, #4dabf7);
+        }
+        
+        h1 {
+            color: #5a5a9e;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .question-box {
+            background: #f8f9ff;
+            border-radius: 16px;
+            padding: 30px;
+            margin: 25px 0;
+            min-height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 12px rgba(0, 0, 70, 0.05);
+            border: 1px solid #eef2ff;
+        }
+        
+        .question {
+            font-size: 1.4rem;
+            line-height: 1.6;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .counter {
+            color: #6c757d;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 70, 0.1);
+        }
+        
+        #prevBtn {
+            background: #e9ecef;
+            color: #495057;
+        }
+        
+        #prevBtn:hover:not(:disabled) {
+            background: #dee2e6;
+            transform: translateY(-2px);
+        }
+        
+        #nextBtn {
+            background: linear-gradient(to right, #ff6b9d, #4dabf7);
+            color: white;
+        }
+        
+        #nextBtn:hover:not(:disabled) {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .progress-container {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin: 25px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #ff6b9d, #4dabf7);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .footer {
+            margin-top: 25px;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+            
+            .question {
+                font-size: 1.2rem;
+            }
+            
+            button {
+                padding: 12px 24px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Gottman Questions for Couples</h1>
+        
+        <div class="counter">
+            Question <span id="current">1</span> of <span id="total">100</span>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        
+        <div class="question-box">
+            <div class="question" id="questionText">
+                Loading...
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="prevBtn" disabled>← Previous</button>
+            <button id="nextBtn">Next →</button>
+        </div>
+        
+        <div class="footer">
+            Based on Dr. John Gottman's research for building relationship intimacy
+        </div>
+    </div>
+
+    <script>
+        // Comprehensive list of Gottman-inspired questions
+        const questions = [
+            "What are your partner's current biggest sources of stress?",
+            "What dreams does your partner have for the future?",
+            "What makes your partner feel most proud of themselves?",
+            "What makes your partner feel most vulnerable?",
+            "What recent event made your partner happiest?",
+            "What does your partner want to change about themselves this year?",
+            "What small gesture makes your partner feel loved?",
+            "When did you last feel deeply understood by your partner? What did they do?",
+            "What kind of support do you need when you're upset? (Solutions, hugs, quiet presence?)",
+            "Have you ever felt your partner sacrificed something for you without being asked? What was it?",
+            "During conflicts, does your partner try to understand your perspective even if they disagree?",
+            "What do you do when you notice your partner is shutting down?",
+            "What signal does your partner give when they need a break?",
+            "Is there an issue you've discussed repeatedly without resolution?",
+            "What personal dream underlies your position in that unresolved conflict?",
+            "What fear do you have about compromising on that issue?",
+            "What does being 'partners' mean to you?",
+            "What small rituals connect you as a couple?",
+            "What traditions do you want to keep or create together?",
+            "What values do you want to share if you have children?",
+            "How satisfied are you with affection in your relationship? (1-10)",
+            "How often does your partner respond to your 'bids for connection'?",
+            "How often do you express gratitude to your partner?",
+            "Do you look into your partner's eyes when they speak?",
+            "What are your partner's favorite ways to spend free time?",
+            "What's your partner's favorite childhood memory?",
+            "What's your partner's biggest fear about our relationship?",
+            "What makes your partner feel most appreciated?",
+            "What's one thing your partner does that always makes you smile?",
+            "What's your partner's love language? (Words, touch, acts, gifts, time)",
+            "What's a recent accomplishment your partner is proud of?",
+            "What's something your partner worries about that others don't know?",
+            "What makes your partner feel secure in our relationship?",
+            "What's your partner's favorite way to de-stress?",
+            "What's a dream your partner has that you can support?",
+            "What's your partner's favorite quality about you?",
+            "What's something your partner has taught you about life?",
+            "What's your partner's biggest strength during difficult times?",
+            "What's something your partner does that shows their love for you?",
+            "What's your partner's favorite family tradition?",
+            "What makes your partner feel most disconnected from you?",
+            "What's your partner's favorite way to spend a weekend together?",
+            "What's something your partner is passionate about that you admire?",
+            "What's your partner's favorite thing about our home?",
+            "What's a recent challenge your partner overcame?",
+            "What makes your partner feel most respected?",
+            "What's your partner's favorite shared memory with you?",
+            "What's something your partner wants to learn or try new?",
+            "What makes your partner feel most playful?",
+            "What's your partner's favorite way to show affection?",
+            "What's something your partner has sacrificed for this relationship?",
+            "What makes your partner feel most hopeful about our future?",
+            "What's your partner's favorite quality in you that they wish you saw more?",
+            "What's a small thing your partner does that shows they care?",
+            "What makes your partner feel most alive?",
+            "What's your partner's favorite way to connect after a busy day?",
+            "What's something your partner has forgiven you for that meant a lot?",
+            "What makes your partner feel most trusted?",
+            "What's your partner's favorite shared joke or memory?",
+            "What's something your partner has done that surprised you in a good way?",
+            "What makes your partner feel most valued in this relationship?",
+            "What's your partner's favorite thing about waking up next to you?",
+            "What's something your partner has taught you about yourself?",
+            "What makes your partner feel most relaxed around you?",
+            "What's your partner's favorite way to celebrate good news?",
+            "What's something your partner has done that showed their commitment?",
+            "What makes your partner feel most understood by you?",
+            "What's your partner's favorite way to spend time alone together?",
+            "What's something your partner has overcome that you admire?",
+            "What makes your partner feel most cherished?",
+            "What's your partner's favorite thing about our daily routine?",
+            "What's something your partner has shared with you that no one else knows?",
+            "What makes your partner feel most secure when we disagree?",
+            "What's your partner's favorite way to end the day together?",
+            "What's something your partner has done that showed deep empathy?",
+            "What makes your partner feel most proud of our relationship?",
+            "What's your partner's favorite shared goal for this year?",
+            "What's something your partner has created that you love?",
+            "What makes your partner feel most inspired by you?",
+            "What's your partner's favorite way to start conversations?",
+            "What's something your partner has forgiven themselves for that you admire?",
+            "What makes your partner feel most accepted as they are?",
+            "What's your partner's favorite memory of us traveling together?",
+            "What's something your partner has taught you about love?",
+            "What makes your partner feel most connected to your family?",
+            "What's your partner's favorite way to show support for your dreams?",
+            "What's something your partner has done that showed their vulnerability?",
+            "What makes your partner feel most hopeful during hard times?",
+            "What's your partner's favorite thing about our communication?",
+            "What's something your partner has changed about themselves for our relationship?",
+            "What makes your partner feel most respected in their opinions?",
+            "What's your partner's favorite shared hobby or activity?",
+            "What's something your partner has done that showed their patience?",
+            "What makes your partner feel most loved during stressful times?",
+            "What's your partner's favorite way to resolve conflicts together?",
+            "What's something your partner has shared about their past that helped you understand them better?",
+            "What makes your partner feel most appreciated for who they are?",
+            "What's your partner's favorite thing about our future together?"
+        ];
+
+        // DOM Elements
+        const questionText = document.getElementById('questionText');
+        const currentEl = document.getElementById('current');
+        const totalEl = document.getElementById('total');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressBar = document.getElementById('progressBar');
+
+        // Initialize
+        totalEl.textContent = questions.length;
+        let currentQuestion = 0;
+
+        // Load saved progress
+        if (localStorage.getItem('gottmanQuestionIndex') !== null) {
+            currentQuestion = parseInt(localStorage.getItem('gottmanQuestionIndex'));
+        }
+
+        // Update UI
+        function updateQuestion() {
+            questionText.textContent = questions[currentQuestion];
+            currentEl.textContent = currentQuestion + 1;
+            
+            // Update progress bar
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            
+            // Update buttons
+            prevBtn.disabled = currentQuestion === 0;
+            nextBtn.disabled = currentQuestion === questions.length - 1;
+            
+            // Save progress
+            localStorage.setItem('gottmanQuestionIndex', currentQuestion);
+        }
+
+        // Event Listeners
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                updateQuestion();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                updateQuestion();
+            }
+        });
+
+        // Initialize first question
+        updateQuestion();
+    </script>
+</body>
+</html>
